@@ -3,6 +3,8 @@ import { adminGuard } from './guards/admin.guard';
 import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
 import { Login } from './pages/login/login';
 import { Publicaciones } from './pages/publicaciones/publicaciones';
+import { EntrepreneurDashboard } from './pages/emprendedor/entrepreneur-dashboard';
+import { IntelligentAssistant } from './pages/asistente/intelligent-assistant';
 
 export const routes: Routes = [
   {
@@ -17,6 +19,14 @@ export const routes: Routes = [
     path: 'admin/dashboard',
     component: AdminDashboard,
     canActivate: [adminGuard]
+  },
+  {
+    path: 'asistente',
+    component: IntelligentAssistant
+  },
+  {
+    path: 'emprendedor/analiticas',
+    component: EntrepreneurDashboard
   },
   {
     path: '',
