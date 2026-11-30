@@ -79,6 +79,28 @@ describe('ProductService', () => {
     expect(service.products()).toEqual([]);
   });
 
+  it('loads the signed-in user products for the entrepreneur dashboard', () => {
+    const products = [{
+      id: 1,
+      titulo: 'Libro de cálculo',
+      descripcion: 'Edición reciente',
+      precio: 25,
+      estado: 'ACTIVO',
+      createdAt: null,
+      usuarioId: 2,
+      vendedorNombre: 'Ana'
+    }];
+    let result: unknown;
+
+    service.listMine().subscribe(value => result = value);
+
+    const request = httpTestingController.expectOne('/api/productos/mios');
+    expect(request.request.method).toBe('GET');
+    request.flush(products);
+
+    expect(result).toEqual(products);
+  });
+
   it('publishes a product and adds it to the shared list', () => {
     const payload = { titulo: 'Libro de cálculo', descripcion: 'Edición reciente', precio: 25 };
     const created = {

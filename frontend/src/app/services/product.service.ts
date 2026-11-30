@@ -70,6 +70,10 @@ export class ProductService {
     });
   }
 
+  listMine(): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.productsUrl}/mios`);
+  }
+
   create(request: ProductRequest): Observable<Product> {
     return this.http.post<Product>(this.productsUrl, request).pipe(
       tap(product => this.products.update(products => [
