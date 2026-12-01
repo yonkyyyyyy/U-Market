@@ -56,6 +56,7 @@ export class CreatePost implements OnDestroy {
   posterConfidence: number | null = null;
   isAnalyzingPoster = false;
   posterError = '';
+  private posterAnalysisId = 0;
 
   onPosterSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -76,6 +77,7 @@ export class CreatePost implements OnDestroy {
       return;
     }
 
+    this.invalidatePosterAnalysis();
     this.revokePosterPreview();
     this.selectedPoster = archivo;
     this.posterPreviewUrl = URL.createObjectURL(archivo);
@@ -91,15 +93,22 @@ export class CreatePost implements OnDestroy {
       return;
     }
 
+    const analysisId = ++this.posterAnalysisId;
     this.isAnalyzingPoster = true;
     this.posterError = '';
 
     this.aficheService.analizar(this.selectedPoster).subscribe({
       next: respuesta => {
+        if (analysisId !== this.posterAnalysisId) {
+          return;
+        }
         this.isAnalyzingPoster = false;
         this.applyAfiche(respuesta);
       },
       error: (error: unknown) => {
+        if (analysisId !== this.posterAnalysisId) {
+          return;
+        }
         this.isAnalyzingPoster = false;
         this.posterError = this.getAficheErrorMessage(error);
       }
@@ -113,6 +122,7 @@ export class CreatePost implements OnDestroy {
   }
 
   clearPoster(): void {
+    this.invalidatePosterAnalysis();
     this.revokePosterPreview();
     this.selectedPoster = null;
     this.posterSummary = '';
@@ -123,6 +133,7 @@ export class CreatePost implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.invalidatePosterAnalysis();
     this.revokePosterPreview();
   }
 
@@ -135,7 +146,6 @@ export class CreatePost implements OnDestroy {
 
     this.isGeneratingCopies = true;
     this.copyError = '';
-    this.generatedCopies = [];
 
     this.copywritingService.generate({
       titulo: title,
@@ -239,6 +249,11 @@ export class CreatePost implements OnDestroy {
       URL.revokeObjectURL(this.posterPreviewUrl);
       this.posterPreviewUrl = null;
     }
+  }
+
+  private invalidatePosterAnalysis(): void {
+    this.posterAnalysisId++;
+    this.isAnalyzingPoster = false;
   }
 
   private getAficheErrorMessage(error: unknown): string {
