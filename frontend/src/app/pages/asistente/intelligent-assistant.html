@@ -1,0 +1,115 @@
+<div class="min-h-screen bg-slate-50">
+  <app-navbar></app-navbar>
+
+  <main class="mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 lg:px-8">
+    <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-wide text-blue-700">U-Market IA</p>
+        <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">Asistente inteligente</h1>
+        <p class="mt-2 max-w-2xl text-slate-600">
+          Elige un asistente y empieza con un prompt pensado para tu emprendimiento.
+        </p>
+      </div>
+      <span class="inline-flex w-fit items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-800">
+        <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+        Interfaz de demostración
+      </span>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <aside class="space-y-5">
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Tus asistentes</h2>
+          <div class="space-y-2">
+            @for (bot of bots; track bot.id) {
+              <button
+                type="button"
+                (click)="selectBot(bot)"
+                [attr.aria-pressed]="selectedBot.id === bot.id"
+                [class.border-blue-300]="selectedBot.id === bot.id"
+                [class.bg-blue-50]="selectedBot.id === bot.id"
+                class="flex w-full items-start gap-3 rounded-xl border border-transparent p-3 text-left transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-sm font-bold text-blue-700">
+                  {{ bot.initials }}
+                </span>
+                <span class="min-w-0">
+                  <span class="block font-semibold text-slate-900">{{ bot.name }}</span>
+                  <span class="mt-1 block text-xs leading-5 text-slate-500">{{ bot.description }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="mb-3">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Prompts sugeridos</h2>
+            <p class="mt-1 text-xs text-slate-500">Selecciona uno para llevarlo al chat.</p>
+          </div>
+          <div class="space-y-2">
+            @for (prompt of visiblePrompts; track prompt.title) {
+              <button
+                type="button"
+                (click)="usePrompt(prompt.prompt)"
+                class="w-full rounded-xl border border-slate-200 p-3 text-left transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                <span class="block text-sm font-semibold text-slate-800">{{ prompt.title }}</span>
+                <span class="mt-1 block text-xs leading-5 text-slate-500">{{ prompt.prompt }}</span>
+              </button>
+            }
+          </div>
+        </section>
+      </aside>
+
+      <section class="flex min-h-[620px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <header class="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 font-bold text-blue-700">
+            {{ selectedBot.initials }}
+          </span>
+          <div class="min-w-0 flex-1">
+            <h2 class="font-semibold text-slate-900">{{ selectedBot.name }}</h2>
+            <p class="text-sm text-slate-500">{{ selectedBot.description }}</p>
+          </div>
+          <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">Vista previa</span>
+        </header>
+
+        <div class="flex flex-1 flex-col items-center justify-center px-5 py-10 text-center">
+          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-xl font-bold text-white">U</div>
+          <h3 class="mt-4 text-xl font-semibold text-slate-900">¿En qué podemos ayudarte?</h3>
+          <p class="mt-2 max-w-lg text-sm leading-6 text-slate-600">
+            Prueba los prompts sugeridos o escribe tu propia consulta. La conexión con el servicio de IA se habilitará cuando esté disponible.
+          </p>
+          <div class="mt-5 inline-flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-left text-xs leading-5 text-amber-800" role="note">
+            <span aria-hidden="true">ⓘ</span>
+            Tus mensajes no se envían ni se guardan en esta versión de frontend.
+          </div>
+        </div>
+
+        <form (ngSubmit)="sendMessage()" class="border-t border-slate-200 p-4 sm:p-5">
+          @if (statusMessage) {
+            <p class="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
+              {{ statusMessage }}
+            </p>
+          }
+          <label for="assistant-message" class="sr-only">Escribe tu mensaje</label>
+          <div class="flex items-end gap-3 rounded-2xl border border-slate-300 bg-white p-2 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+            <textarea
+              id="assistant-message"
+              name="message"
+              [(ngModel)]="draft"
+              rows="2"
+              maxlength="2000"
+              placeholder="Escribe una consulta o elige un prompt..."
+              class="max-h-40 min-h-12 flex-1 resize-y border-0 bg-transparent px-2 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:ring-0"></textarea>
+            <button
+              type="submit"
+              [disabled]="!draft.trim()"
+              class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+              Enviar
+            </button>
+          </div>
+          <p class="mt-2 text-center text-xs text-slate-500">Demostración visual; no se generarán respuestas automáticas.</p>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
