@@ -66,7 +66,7 @@ EXPOSE 8080
 
 # Healthcheck TCP: no depende de Actuator ni de endpoints públicos.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD-SHELL nc -z localhost "${SERVER_PORT}" || exit 1
+  CMD nc -z localhost "${SERVER_PORT}" || exit 1
 
 # exec para que Java reciba señales (SIGTERM) y haga shutdown limpio.
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Dserver.port=${SERVER_PORT} -jar /app/app.jar"]
