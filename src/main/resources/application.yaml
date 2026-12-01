@@ -82,3 +82,13 @@ openai:
   # Generación de copys para publicaciones; requiere OPENAI_API_KEY.
   copywriting-habilitada: ${OPENAI_COPYWRITING_HABILITADA:true}
   copywriting-model: ${OPENAI_COPYWRITING_MODEL:gpt-4o-mini}
+  # Análisis de afiches promocionales: extrae datos estructurados + resumen.
+  # Reutiliza la API de chat multimodal; requiere OPENAI_API_KEY.
+  afiche-habilitado: ${OPENAI_AFICHE_HABILITADO:true}
+  afiche-model: ${OPENAI_AFICHE_MODEL:gpt-4o-mini}
+  afiche-confianza-minima: ${OPENAI_AFICHE_CONFIANZA_MINIMA:0.6}
+  afiche-max-bytes: ${OPENAI_AFICHE_MAX_BYTES:8388608}
+  # Lado máximo al que se redimensiona la imagen antes de enviarla al modelo.
+  afiche-tamano-max: ${OPENAI_AFICHE_TAMANO_MAX:1400}
+  # Moderar la imagen del afiche antes de extraer datos (una llamada extra a visión).
+  afiche-moderar-imagen: ${OPENAI_AFICHE_MODERAR_IMAGEN:true}

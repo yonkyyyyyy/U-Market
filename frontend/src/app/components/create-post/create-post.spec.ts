@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { AficheService } from '../../services/afiche.service';
 import { CopywritingService } from '../../services/copywriting.service';
 import { ProductService } from '../../services/product.service';
 import { ToastService } from '../../services/toast.service';
@@ -10,11 +11,42 @@ describe('CreatePost', () => {
   let fixture: ComponentFixture<CreatePost>;
   let productService: { create: ReturnType<typeof vi.fn> };
   let copywritingService: { generate: ReturnType<typeof vi.fn> };
+  let aficheService: { analizar: ReturnType<typeof vi.fn> };
   let toastService: { success: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     productService = { create: vi.fn().mockReturnValue(of({ id: 1 })) };
     copywritingService = { generate: vi.fn().mockReturnValue(of({ copys: ['Copy 1', 'Copy 2', 'Copy 3'] })) };
+    aficheService = {
+      analizar: vi.fn().mockReturnValue(of({
+        datos: {
+          esAfichePromocional: true,
+          titulo: 'Combo 2x1',
+          descripcion: 'Pizzas artesanales',
+          promocion: '2x1',
+          precio: 25,
+          moneda: 'PEN',
+          categoria: 'Otros',
+          campus: 'Lima Centro',
+          contacto: '999888777',
+          vigencia: '2026-12-01',
+          textoVisible: ['2x1'],
+          confianza: 0.9,
+          resumen: 'Pizzas 2x1 por S/ 25.'
+        },
+        resumen: 'Pizzas 2x1 por S/ 25.',
+        borrador: {
+          titulo: 'Combo 2x1',
+          descripcion: 'Pizzas artesanales',
+          precio: 25,
+          categoria: 'Otros',
+          campus: 'Lima Centro'
+        },
+        camposFaltantes: [],
+        advertencias: [],
+        requiereRevision: false
+      }))
+    };
     toastService = { success: vi.fn() };
 
     await TestBed.configureTestingModule({
@@ -22,6 +54,7 @@ describe('CreatePost', () => {
       providers: [
         { provide: ProductService, useValue: productService },
         { provide: CopywritingService, useValue: copywritingService },
+        { provide: AficheService, useValue: aficheService },
         { provide: ToastService, useValue: toastService }
       ]
     }).compileComponents();
@@ -83,5 +116,20 @@ describe('CreatePost', () => {
 
     expect(copywritingService.generate).not.toHaveBeenCalled();
     expect(component.copyError).toContain('nombre del producto');
+  });
+
+  it('analyzes a poster and preloads the form with the extracted data', () => {
+    component.selectedPoster = new File(['imagen'], 'afiche.jpg', { type: 'image/jpeg' });
+
+    component.analyzePoster();
+
+    expect(aficheService.analizar).toHaveBeenCalledWith(component.selectedPoster);
+    expect(component.title).toBe('Combo 2x1');
+    expect(component.description).toBe('Pizzas artesanales');
+    expect(component.price).toBe(25);
+    expect(component.campus).toBe('Lima Centro');
+    expect(component.posterSummary).toBe('Pizzas 2x1 por S/ 25.');
+    expect(component.posterConfidence).toBe(0.9);
+    expect(component.isAnalyzingPoster).toBe(false);
   });
 });

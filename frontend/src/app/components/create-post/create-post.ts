@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AficheAnalysisResponse, AficheService } from '../../services/afiche.service';
 import { CopywritingService } from '../../services/copywriting.service';
 import { ProductRequest, ProductService } from '../../services/product.service';
 import { ToastService } from '../../services/toast.service';
@@ -11,9 +12,10 @@ import { ToastService } from '../../services/toast.service';
   templateUrl: './create-post.html',
   styleUrl: './create-post.css'
 })
-export class CreatePost {
+export class CreatePost implements OnDestroy {
   private readonly productService = inject(ProductService);
   private readonly copywritingService = inject(CopywritingService);
+  private readonly aficheService = inject(AficheService);
   private readonly toastService = inject(ToastService);
 
   readonly campuses = [
@@ -44,6 +46,84 @@ export class CreatePost {
   copyError = '';
   isPublishing = false;
   publishError = '';
+
+  selectedPoster: File | null = null;
+  posterPreviewUrl: string | null = null;
+  posterSummary = '';
+  posterWarnings: string[] = [];
+  posterMissingFields: string[] = [];
+  posterConfidence: number | null = null;
+  isAnalyzingPoster = false;
+  posterError = '';
+
+  onPosterSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (!archivo) {
+      return;
+    }
+
+    this.posterError = '';
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) {
+      this.posterError = 'Usa una imagen JPG, PNG o WebP.';
+      input.value = '';
+      return;
+    }
+    if (archivo.size > 8 * 1024 * 1024) {
+      this.posterError = 'El afiche no debe superar los 8 MB.';
+      input.value = '';
+      return;
+    }
+
+    this.revokePosterPreview();
+    this.selectedPoster = archivo;
+    this.posterPreviewUrl = URL.createObjectURL(archivo);
+    this.posterSummary = '';
+    this.posterWarnings = [];
+    this.posterMissingFields = [];
+    this.posterConfidence = null;
+    this.analyzePoster();
+  }
+
+  analyzePoster(): void {
+    if (!this.selectedPoster || this.isAnalyzingPoster) {
+      return;
+    }
+
+    this.isAnalyzingPoster = true;
+    this.posterError = '';
+
+    this.aficheService.analizar(this.selectedPoster).subscribe({
+      next: respuesta => {
+        this.isAnalyzingPoster = false;
+        this.applyAfiche(respuesta);
+      },
+      error: (error: unknown) => {
+        this.isAnalyzingPoster = false;
+        this.posterError = this.getAficheErrorMessage(error);
+      }
+    });
+  }
+
+  usePosterSummary(): void {
+    if (this.posterSummary) {
+      this.description = this.posterSummary;
+    }
+  }
+
+  clearPoster(): void {
+    this.revokePosterPreview();
+    this.selectedPoster = null;
+    this.posterSummary = '';
+    this.posterWarnings = [];
+    this.posterMissingFields = [];
+    this.posterConfidence = null;
+    this.posterError = '';
+  }
+
+  ngOnDestroy(): void {
+    this.revokePosterPreview();
+  }
 
   generateCopies(): void {
     const title = this.title.trim();
@@ -119,6 +199,47 @@ export class CreatePost {
         this.publishError = this.getErrorMessage(error);
       }
     });
+  }
+
+  private applyAfiche(respuesta: AficheAnalysisResponse): void {
+    const borrador = respuesta.borrador;
+    if (borrador.titulo) {
+      this.title = borrador.titulo;
+    }
+    if (borrador.descripcion) {
+      this.description = borrador.descripcion;
+    }
+    if (borrador.precio !== null && Number.isFinite(Number(borrador.precio))) {
+      this.price = Number(borrador.precio);
+    }
+    if (borrador.campus) {
+      this.campus = borrador.campus;
+    }
+
+    this.posterSummary = respuesta.resumen;
+    this.posterWarnings = respuesta.advertencias;
+    this.posterMissingFields = respuesta.camposFaltantes;
+    this.posterConfidence = respuesta.datos?.confianza ?? null;
+  }
+
+  private revokePosterPreview(): void {
+    if (this.posterPreviewUrl) {
+      URL.revokeObjectURL(this.posterPreviewUrl);
+      this.posterPreviewUrl = null;
+    }
+  }
+
+  private getAficheErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 401) {
+      return 'Inicia sesión para analizar afiches.';
+    }
+    if (error instanceof HttpErrorResponse && error.status === 422) {
+      return 'El afiche contiene contenido que no está permitido.';
+    }
+    if (error instanceof HttpErrorResponse && typeof error.error?.message === 'string') {
+      return error.error.message;
+    }
+    return 'No se pudo analizar el afiche. Inténtalo de nuevo.';
   }
 
   private getErrorMessage(
