@@ -5,6 +5,94 @@
     <h2 class="mb-1 text-xl font-semibold text-gray-900">¿Qué quieres publicar?</h2>
     <p class="mb-6 text-sm text-gray-500">Comparte un producto con la comunidad de U-Market.</p>
 
+    <fieldset class="mb-5 rounded-lg border border-emerald-100 bg-emerald-50 p-4">
+      <legend class="px-1 text-sm font-semibold text-gray-900">Analizar afiche promocional (IA)</legend>
+      <p class="mb-4 text-xs text-gray-600">
+        Sube la foto de tu afiche y completamos título, descripción, precio y campus.
+        Revisa los datos antes de publicar.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <input
+          id="poster-file"
+          name="poster"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          class="sr-only"
+          (change)="onPosterSelected($event)" />
+        <label
+          for="poster-file"
+          class="cursor-pointer rounded-lg border border-emerald-600 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100">
+          {{ selectedPoster ? 'Cambiar afiche' : 'Seleccionar afiche' }}
+        </label>
+
+        @if (selectedPoster) {
+          <button
+            type="button"
+            (click)="analyzePoster()"
+            [disabled]="isAnalyzingPoster"
+            class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+            {{ isAnalyzingPoster ? 'Analizando…' : 'Analizar de nuevo' }}
+          </button>
+          <button
+            type="button"
+            (click)="clearPoster()"
+            class="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100">
+            Quitar
+          </button>
+        }
+      </div>
+
+      @if (posterPreviewUrl) {
+        <img
+          [src]="posterPreviewUrl"
+          alt="Vista previa del afiche"
+          class="mt-3 max-h-56 rounded-lg border border-emerald-200 object-contain" />
+      }
+
+      @if (isAnalyzingPoster) {
+        <p class="mt-3 text-sm text-emerald-800" role="status">Analizando el afiche con IA…</p>
+      }
+
+      @if (posterError) {
+        <p class="mt-3 text-sm text-red-700" role="alert">{{ posterError }}</p>
+      }
+
+      @if (posterSummary) {
+        <div class="mt-3 rounded-lg border border-emerald-200 bg-white p-3">
+          <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Resumen detectado</p>
+          <p class="mt-1 whitespace-pre-wrap text-sm text-gray-800">{{ posterSummary }}</p>
+
+          @if (posterConfidence !== null) {
+            <p class="mt-2 text-xs text-gray-500">
+              Confianza de la extracción: {{ (posterConfidence * 100).toFixed(0) }}%
+            </p>
+          }
+
+          @if (posterMissingFields.length > 0) {
+            <p class="mt-2 text-xs text-amber-800">
+              Faltan datos: {{ posterMissingFields.join(', ') }}
+            </p>
+          }
+
+          @if (posterWarnings.length > 0) {
+            <ul class="mt-2 list-disc space-y-1 pl-5 text-xs text-amber-800">
+              @for (warning of posterWarnings; track $index) {
+                <li>{{ warning }}</li>
+              }
+            </ul>
+          }
+
+          <button
+            type="button"
+            (click)="usePosterSummary()"
+            class="mt-3 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700">
+            Usar resumen en la descripción
+          </button>
+        </div>
+      }
+    </fieldset>
+
     <fieldset class="mb-5">
       <legend class="mb-2 block text-sm font-medium text-gray-900">Tipo de publicación</legend>
       <div class="grid gap-3 sm:grid-cols-2">
@@ -80,6 +168,85 @@
         placeholder="Cuéntale a la comunidad sobre el estado o los detalles del producto."
         class="block w-full resize-y rounded-lg border border-gray-300 bg-gray-50 p-3 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500"></textarea>
     </div>
+
+    <fieldset class="mb-5 rounded-lg border border-blue-100 bg-blue-50 p-4">
+      <legend class="px-1 text-sm font-semibold text-gray-900">Ideas de copy con IA (opcional)</legend>
+      <p class="mb-4 text-xs text-gray-600">
+        Genera alternativas para tu anuncio. Revísalas y elige una para colocarla en la descripción.
+      </p>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="copy-platform" class="mb-2 block text-sm font-medium text-gray-900">Plataforma</label>
+          <select
+            id="copy-platform"
+            name="platform"
+            [(ngModel)]="platform"
+            class="block w-full rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500">
+            <option>Instagram</option>
+            <option>Facebook</option>
+            <option>WhatsApp</option>
+            <option>Marketplace</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="copy-tone" class="mb-2 block text-sm font-medium text-gray-900">Tono</label>
+          <select
+            id="copy-tone"
+            name="tone"
+            [(ngModel)]="tone"
+            class="block w-full rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500">
+            <option>Cercano</option>
+            <option>Profesional</option>
+            <option>Divertido</option>
+            <option>Persuasivo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label for="copy-audience" class="mb-2 block text-sm font-medium text-gray-900">
+          Público objetivo (opcional)
+        </label>
+        <input
+          id="copy-audience"
+          name="targetAudience"
+          type="text"
+          maxlength="120"
+          [(ngModel)]="targetAudience"
+          placeholder="Ej. estudiantes de primeros ciclos"
+          class="block w-full rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500" />
+      </div>
+
+      @if (copyError) {
+        <p class="mt-3 text-sm text-red-700" role="alert">{{ copyError }}</p>
+      }
+
+      <button
+        type="button"
+        (click)="generateCopies()"
+        [disabled]="isGeneratingCopies"
+        class="mt-4 rounded-lg border border-blue-600 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60">
+        {{ isGeneratingCopies ? 'Generando ideas…' : 'Generar 3 ideas' }}
+      </button>
+
+      @if (generatedCopies.length > 0) {
+        <ul class="mt-4 space-y-3" aria-label="Copys generados">
+          @for (copy of generatedCopies; track $index) {
+            <li class="rounded-lg border border-gray-200 bg-white p-3">
+              <p class="whitespace-pre-wrap text-sm text-gray-800">{{ copy }}</p>
+              <button
+                type="button"
+                (click)="useCopy(copy)"
+                class="mt-3 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">
+                Usar en la descripción
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </fieldset>
 
     <div class="mb-5 max-w-xs">
       <label for="product-price" class="mb-2 block text-sm font-medium text-gray-900">
