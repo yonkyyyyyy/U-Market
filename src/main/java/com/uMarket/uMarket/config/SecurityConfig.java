@@ -48,6 +48,8 @@ public class SecurityConfig {
 						// en el frame STOMP CONNECT (WebSocketChannelInterceptor).
 						.requestMatchers("/ws-umarket/**").permitAll()
 						.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+						// Métricas de monitoreo para Prometheus y Grafana (Tarea 4.2)
+						.requestMatchers("/actuator/**").permitAll()
 						// Sin esto, cualquier excepción no controlada se reenvía a /error y
 						// éste (al exigir autenticación) devolvía 401 en vez del 500 real,
 						// ocultando el error de verdad.

@@ -44,6 +44,11 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+## Entrepreneur features
+
+- `/asistente` contains the chatbot and prompt-selection interface. It is a frontend demo and does not send or store messages until an AI service is connected.
+- `/emprendedor/analiticas` summarizes the signed-in user's products through `GET /api/productos/mios`. Its **Generar análisis de ejemplo** button switches to clearly labeled, local sample data for presentations; **Volver a mis datos** reloads the API. Sales, visits, and revenue analytics are not shown because transaction data is not available in the API.
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:

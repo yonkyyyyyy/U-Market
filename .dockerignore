@@ -1,13 +1,40 @@
+# VCS / IDE
 .git
 .gitattributes
 .github
 .gitignore
 .idea
-.mvn
+.vscode
+*.iml
+
+# Build artifacts / dependencias locales
+target/
+frontend/
+node_modules/
+
+# Wrappers y config local no necesarios en la imagen
+.mvn/
 mvnw
 mvnw.cmd
-target
-frontend
-docker
+
+# Docker / infra local
+docker/
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+nginx/
+qaTestJmeter/
+
+# Secretos y archivos de entorno (NUNCA copiar a la imagen)
+.env
+.env.*
+*.pem
+*.key
+
+# Docs y temporales
 HELP.md
-*.iml
+README.md
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

@@ -103,3 +103,11 @@ openai:
   afiche-tamano-max: ${OPENAI_AFICHE_TAMANO_MAX:1400}
   # Moderar la imagen del afiche antes de extraer datos (una llamada extra a visión).
   afiche-moderar-imagen: ${OPENAI_AFICHE_MODERAR_IMAGEN:true}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
