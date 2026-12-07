@@ -58,6 +58,8 @@ class ProductoServiceTest {
 	@Mock
 	private CloudinaryService cloudinaryService;
 	@Mock
+	private LocalImageStorageService localImageStorageService;
+	@Mock
 	private ImageProcessingService imageProcessingService;
 	@Mock
 	private OpenAIModeracionService openAIModeracionService;
@@ -81,6 +83,7 @@ class ProductoServiceTest {
 				archivoMultimediaRepository,
 				imagenEnRevisionRepository,
 				cloudinaryService,
+				localImageStorageService,
 				imageProcessingService,
 				openAIModeracionService,
 				visionAnalisisService,
@@ -423,6 +426,7 @@ class ProductoServiceTest {
 		when(productoRepository.findById(1L)).thenReturn(Optional.of(producto));
 		when(imageProcessingService.compressAndResizeImage(any()))
 				.thenReturn(File.createTempFile("img_test", ".jpg"));
+		when(cloudinaryService.habilitado()).thenReturn(true);
 		when(storageService.guardar(any())).thenReturn("uuid-123.jpg");
 		when(imagenEnRevisionRepository.save(any(ImagenEnRevision.class))).thenAnswer(invocation -> {
 			ImagenEnRevision imagen = invocation.getArgument(0);

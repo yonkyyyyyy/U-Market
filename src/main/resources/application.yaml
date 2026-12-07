@@ -6,6 +6,11 @@ server:
       max: 400
 
 spring:
+  servlet:
+    multipart:
+      # Fotos de celular superan el limite por defecto (1MB). Se comprimen luego.
+      max-file-size: ${UPLOADS_MAX_FILE_SIZE:15MB}
+      max-request-size: ${UPLOADS_MAX_REQUEST_SIZE:20MB}
   datasource:
     url: jdbc:postgresql://localhost:5432/U-Market
     username: postgres
@@ -44,6 +49,9 @@ spring:
 # MIENTRAS se moderan; no van a Cloudinary hasta aprobarse.
 uploads:
   staging-path: ${UPLOADS_STAGING_PATH:uploads/staging}
+  # Almacenamiento publico local (fallback cuando Cloudinary no esta configurado).
+  public-path: ${UPLOADS_PUBLIC_PATH:uploads/public}
+  public-url: ${UPLOADS_PUBLIC_URL:/uploads}
   # Horas tras las cuales una imagen en revisión se descarta (p. ej. mensaje perdido).
   staging-ttl-horas: ${UPLOADS_STAGING_TTL_HORAS:24}
   # Cada cuánto corre la limpieza de staging (ms).

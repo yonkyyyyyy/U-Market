@@ -9,16 +9,19 @@
       </span>
     </a>
 
-    <div class="inline-flex md:order-2 space-x-3 md:space-x-0">
+    <div class="inline-flex items-center gap-2 md:order-2">
       <button
         type="button"
-        routerLink="/publicaciones"
-        fragment="crear-publicacion"
-        (click)="closeMenu()"
-        class="text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-lg text-sm px-4 py-2">
-        Publicar
+        (click)="openCreate('demand')"
+        class="hidden sm:inline-flex rounded-lg border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+        + Se busca
       </button>
-
+      <button
+        type="button"
+        (click)="openCreate('publish')"
+        class="hidden sm:inline-flex rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+        + Publicar
+      </button>
       <button
         type="button"
         class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none"
@@ -88,6 +91,20 @@
             class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:hover:text-blue-600 md:p-0">
             Asistente IA
           </a>
+        </li>
+        <li class="mt-2 flex gap-2 sm:hidden">
+          <button
+            type="button"
+            (click)="openCreate('demand')"
+            class="flex-1 rounded-lg border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+            + Se busca
+          </button>
+          <button
+            type="button"
+            (click)="openCreate('publish')"
+            class="flex-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            + Publicar
+          </button>
         </li>
       </ul>
     </div>

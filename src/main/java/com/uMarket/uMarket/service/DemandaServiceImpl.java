@@ -82,6 +82,7 @@ public class DemandaServiceImpl implements DemandaService {
 		demanda.setCategoria(normalizarCategoria(request.categoria()));
 		demanda.setCampus(normalizarCampus(request.campus()));
 		demanda.setTags(normalizarTags(request.tags()));
+		demanda.setImagenUrl(normalizarImagenUrl(request.imagenUrl()));
 		// save() dispara el chequeo optimista: compara e incrementa version automáticamente
 		return DemandaResponseDTO.from(demandaRepository.save(demanda));
 	}
@@ -143,6 +144,15 @@ public class DemandaServiceImpl implements DemandaService {
 		demandaRepository.delete(demanda);
 	}
 
+	@Override
+	@Transactional
+	public DemandaResponseDTO actualizarImagen(Long id, Usuario usuario, String imagenUrl) {
+		Demanda demanda = obtenerEntidad(id);
+		verificarPropietario(demanda, usuario);
+		demanda.setImagenUrl(normalizarImagenUrl(imagenUrl));
+		return DemandaResponseDTO.from(demandaRepository.save(demanda));
+	}
+
 	// --- Helpers ---
 
 	private Demanda nuevaDemanda(Usuario usuario, DemandaRequestDTO request) {
@@ -154,6 +164,7 @@ public class DemandaServiceImpl implements DemandaService {
 		demanda.setCategoria(normalizarCategoria(request.categoria()));
 		demanda.setCampus(normalizarCampus(request.campus()));
 		demanda.setTags(normalizarTags(request.tags()));
+		demanda.setImagenUrl(normalizarImagenUrl(request.imagenUrl()));
 		demanda.setEstado("ACTIVA");
 		demanda.setFechaCreacion(LocalDateTime.now());
 		return demanda;
@@ -179,6 +190,13 @@ public class DemandaServiceImpl implements DemandaService {
 			return null;
 		}
 		return campus.trim();
+	}
+
+	private String normalizarImagenUrl(String imagenUrl) {
+		if (imagenUrl == null || imagenUrl.isBlank()) {
+			return null;
+		}
+		return imagenUrl.trim();
 	}
 
 	/**

@@ -26,7 +26,10 @@ public record DemandaRequestDTO(
 		String campus,
 
 		@Size(max = 10, message = "Puedes agregar hasta 10 etiquetas")
-		List<@Size(max = 40, message = "Cada etiqueta no debe superar los 40 caracteres") String> tags
+		List<@Size(max = 40, message = "Cada etiqueta no debe superar los 40 caracteres") String> tags,
+
+		@Size(max = 500, message = "La URL de imagen es muy larga")
+		String imagenUrl
 ) {
 
 	/**
@@ -34,6 +37,6 @@ public record DemandaRequestDTO(
 	 * ni etiquetas.
 	 */
 	public DemandaRequestDTO(String titulo, String descripcion, BigDecimal presupuestoEstimado, String categoria) {
-		this(titulo, descripcion, presupuestoEstimado, categoria, null, null);
+		this(titulo, descripcion, presupuestoEstimado, categoria, null, null, null);
 	}
 }

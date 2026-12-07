@@ -1,7 +1,7 @@
 <section class="relative w-full" aria-label="Publicaciones recientes">
   @if (isLoading()) {
     <div class="flex h-64 items-center justify-center rounded-xl border border-gray-200 bg-white text-sm text-gray-500">
-      Cargando publicaciones…
+      Cargando publicaciones...
     </div>
   } @else if (loadError()) {
     <div class="flex h-64 items-center justify-center rounded-xl border border-gray-200 bg-white px-6 text-center text-sm text-gray-600">
@@ -13,9 +13,15 @@
       <p class="mt-2 text-sm text-gray-500">Cuando publiques un producto, aparecerá aquí.</p>
     </div>
   } @else {
-    <div class="relative h-64 overflow-hidden rounded-xl bg-gradient-to-br from-emerald-900 via-teal-800 to-slate-900 md:h-80">
+    <div class="relative h-72 overflow-hidden rounded-xl bg-slate-900 md:h-96">
       @for (product of products(); track product.id; let i = $index) {
         @if (i === currentSlide) {
+          @if (product.imagenes?.length) {
+            <img [src]="product.imagenes![0]" [alt]="product.titulo" class="absolute inset-0 h-full w-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10"></div>
+          } @else {
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-900 via-teal-800 to-slate-900"></div>
+          }
           <div class="absolute inset-0 flex items-end p-6 text-white md:p-8">
             <div class="w-full">
               <p class="text-sm opacity-80">Producto disponible</p>
@@ -38,32 +44,11 @@
       @if (products().length > 1) {
         <div class="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2">
           @for (product of products(); track product.id; let i = $index) {
-            <button
-              type="button"
-              (click)="goToSlide(i)"
-              [attr.aria-label]="'Ir al producto ' + (i + 1)"
-              [attr.aria-current]="i === currentSlide"
-              [class.w-6]="i === currentSlide"
-              [class.w-2]="i !== currentSlide"
-              class="h-2 rounded-full bg-white transition-all">
-            </button>
+            <button type="button" (click)="goToSlide(i)" [attr.aria-label]="'Ir al producto ' + (i + 1)" [attr.aria-current]="i === currentSlide" [class.w-6]="i === currentSlide" [class.w-2]="i !== currentSlide" class="h-2 rounded-full bg-white transition-all"></button>
           }
         </div>
-
-        <button
-          type="button"
-          (click)="previousSlide()"
-          aria-label="Producto anterior"
-          class="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/20 text-xl text-white hover:bg-black/40">
-          ‹
-        </button>
-        <button
-          type="button"
-          (click)="nextSlide()"
-          aria-label="Siguiente producto"
-          class="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/20 text-xl text-white hover:bg-black/40">
-          ›
-        </button>
+        <button type="button" (click)="previousSlide()" aria-label="Producto anterior" class="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-xl text-white hover:bg-black/50">‹</button>
+        <button type="button" (click)="nextSlide()" aria-label="Siguiente producto" class="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-xl text-white hover:bg-black/50">›</button>
       }
     </div>
   }

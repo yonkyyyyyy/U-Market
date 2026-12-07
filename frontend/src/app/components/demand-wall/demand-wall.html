@@ -5,10 +5,6 @@
       <h2 id="demand-wall-title">Se busca<span>.</span></h2>
       <p>¿Te falta algo para el ciclo? Pídelo aquí. Quizá alguien de tu campus lo tiene.</p>
     </div>
-    <button class="post-request-button" type="button" (click)="openForm()">
-      <span aria-hidden="true">＋</span>
-      Publicar una búsqueda
-    </button>
   </header>
 
   <div class="wall-note" role="note">
@@ -131,6 +127,9 @@
               <span class="published-date">Publicado {{ publishedAt(demand) }}</span>
             </div>
             <h3>{{ demand.titulo }}</h3>
+            @if (demand.imagenUrl) {
+              <img [src]="demand.imagenUrl" [alt]="demand.titulo" style="margin-top:8px;max-height:180px;border-radius:10px;object-fit:cover;width:100%;max-width:320px;" loading="lazy" />
+            }
             @if (demand.descripcion) {
               <p class="demand-description">{{ demand.descripcion }}</p>
             }

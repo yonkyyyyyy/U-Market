@@ -47,6 +47,8 @@ public class SecurityConfig {
 						// Handshake WebSocket: sin token HTTP. La autenticación se hace
 						// en el frame STOMP CONNECT (WebSocketChannelInterceptor).
 						.requestMatchers("/ws-umarket/**").permitAll()
+						// Imagenes servidas localmente para desarrollo (sin Cloudinary).
+						.requestMatchers("/uploads/**").permitAll()
 						.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 						// Métricas de monitoreo para Prometheus y Grafana (Tarea 4.2)
 						.requestMatchers("/actuator/**").permitAll()

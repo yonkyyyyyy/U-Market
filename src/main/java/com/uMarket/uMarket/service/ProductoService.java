@@ -57,6 +57,7 @@ public class ProductoService {
 	private final ArchivoMultimediaRepository archivoMultimediaRepository;
 	private final ImagenEnRevisionRepository imagenEnRevisionRepository;
 	private final CloudinaryService cloudinaryService;
+	private final LocalImageStorageService localImageStorageService;
 	private final ImageProcessingService imageProcessingService;
 	private final OpenAIModeracionService openAIModeracionService;
 	private final VisionAnalisisService visionAnalisisService;
@@ -69,6 +70,7 @@ public class ProductoService {
 							ArchivoMultimediaRepository archivoMultimediaRepository,
 							ImagenEnRevisionRepository imagenEnRevisionRepository,
 							CloudinaryService cloudinaryService,
+							LocalImageStorageService localImageStorageService,
 							ImageProcessingService imageProcessingService,
 							OpenAIModeracionService openAIModeracionService,
 							VisionAnalisisService visionAnalisisService,
@@ -80,6 +82,7 @@ public class ProductoService {
 		this.archivoMultimediaRepository = archivoMultimediaRepository;
 		this.imagenEnRevisionRepository = imagenEnRevisionRepository;
 		this.cloudinaryService = cloudinaryService;
+		this.localImageStorageService = localImageStorageService;
 		this.imageProcessingService = imageProcessingService;
 		this.openAIModeracionService = openAIModeracionService;
 		this.visionAnalisisService = visionAnalisisService;
@@ -237,6 +240,28 @@ public class ProductoService {
 			comprimida = imageProcessingService.compressAndResizeImage(file);
 		} catch (IOException e) {
 			throw new RuntimeException("Error al procesar la imagen", e);
+		}
+
+		// Sin Cloudinary configurado (desarrollo local) no hay pipeline de
+		// moderacion util: guardamos la imagen localmente y la asociamos directo
+		// al producto para que sea visible de inmediato.
+		if (!cloudinaryService.habilitado()) {
+			try {
+				String url = localImageStorageService.guardar(comprimida);
+				ArchivoMultimedia multimedia = new ArchivoMultimedia();
+				multimedia.setProducto(producto);
+				multimedia.setUrl(url);
+				multimedia.setPublicId(url.substring(url.lastIndexOf('/') + 1));
+				multimedia.setFormato(extension(comprimida.getName()));
+				multimedia.setSizeBytes(comprimida.length());
+				ArchivoMultimedia guardado = archivoMultimediaRepository.save(multimedia);
+				recalcularEstado(productoId);
+				return guardado.getId();
+			} catch (IOException e) {
+				throw new RuntimeException("Error al guardar la imagen localmente", e);
+			} finally {
+				comprimida.delete();
+			}
 		}
 
 		String stagingId = storageService.guardar(comprimida);

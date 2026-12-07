@@ -17,7 +17,8 @@ public record DemandaResponseDTO(
 		String estado,
 		LocalDateTime fechaCreacion,
 		Long usuarioId,
-		String usuarioNombre
+		String usuarioNombre,
+		String imagenUrl
 ) {
 
 	public static DemandaResponseDTO from(Demanda demanda) {
@@ -32,6 +33,7 @@ public record DemandaResponseDTO(
 				demanda.getEstado(),
 				demanda.getFechaCreacion(),
 				demanda.getUsuario().getId(),
-				demanda.getUsuario().getNombre());
+				demanda.getUsuario().getNombre(),
+				demanda.getImagenUrl());
 	}
 }

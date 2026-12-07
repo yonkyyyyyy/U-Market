@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, inject } from '@angular/core';
+import { Component, OnDestroy, inject, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AficheAnalysisResponse, AficheService } from '../../services/afiche.service';
 import { CopywritingService } from '../../services/copywriting.service';
-import { ProductRequest, ProductService } from '../../services/product.service';
+import { Product, ProductRequest, ProductService } from '../../services/product.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -17,6 +17,7 @@ export class CreatePost implements OnDestroy {
   private readonly copywritingService = inject(CopywritingService);
   private readonly aficheService = inject(AficheService);
   private readonly toastService = inject(ToastService);
+  readonly published = output<void>();
 
   readonly campuses = [
     'Lima Centro',
@@ -48,6 +49,10 @@ export class CreatePost implements OnDestroy {
   isPublishing = false;
   publishError = '';
 
+  selectedImage: File | null = null;
+  imagePreviewUrl: string | null = null;
+  imageError = '';
+
   selectedPoster: File | null = null;
   posterPreviewUrl: string | null = null;
   posterSummary = '';
@@ -57,6 +62,34 @@ export class CreatePost implements OnDestroy {
   isAnalyzingPoster = false;
   posterError = '';
   private posterAnalysisId = 0;
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (!archivo) {
+      return;
+    }
+    this.imageError = '';
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) {
+      this.imageError = 'Usa una imagen JPG, PNG o WebP.';
+      input.value = '';
+      return;
+    }
+    if (archivo.size > 8 * 1024 * 1024) {
+      this.imageError = 'La imagen no debe superar los 8 MB.';
+      input.value = '';
+      return;
+    }
+    this.revokeImagePreview();
+    this.selectedImage = archivo;
+    this.imagePreviewUrl = URL.createObjectURL(archivo);
+  }
+
+  clearImage(): void {
+    this.revokeImagePreview();
+    this.selectedImage = null;
+    this.imageError = '';
+  }
 
   onPosterSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -135,6 +168,7 @@ export class CreatePost implements OnDestroy {
   ngOnDestroy(): void {
     this.invalidatePosterAnalysis();
     this.revokePosterPreview();
+    this.revokeImagePreview();
   }
 
   generateCopies(): void {
@@ -181,10 +215,6 @@ export class CreatePost implements OnDestroy {
   }
 
   publish(): void {
-    if (this.publicationType === 'flash') {
-      this.publishError = 'Las ofertas Flash todavía no se pueden guardar. El servidor aún no admite ese tipo de publicación.';
-      return;
-    }
 
     const title = this.title.trim();
     const price = Number(this.price);
@@ -207,20 +237,64 @@ export class CreatePost implements OnDestroy {
     }
 
     this.productService.create(payload).subscribe({
-      next: () => {
-        this.publicationType = 'normal';
-        this.title = '';
-        this.description = '';
-        this.price = null;
-        this.campus = '';
-        this.isPublishing = false;
-        this.toastService.success('Publicación creada', 'Tu producto ya aparece en el muro.');
+      next: (product) => {
+        if (this.selectedImage) {
+          this.productService.uploadImage(product.id, this.selectedImage).subscribe({
+            next: () => this.finalizePublish(product.id, true),
+            error: () => this.finalizePublish(product.id, false, true)
+          });
+          return;
+        }
+        this.finalizePublish(product.id, false);
       },
       error: (error: unknown) => {
         this.isPublishing = false;
         this.publishError = this.getErrorMessage(error);
       }
     });
+  }
+
+  private finalizePublish(productId: number, withImage: boolean, imageFailed = false): void {
+    this.productService.publish(productId).subscribe({
+      next: () => this.reloadProducts(withImage, imageFailed),
+      error: () => this.reloadProducts(withImage, imageFailed)
+    });
+  }
+
+  private reloadProducts(withImage: boolean, imageFailed: boolean): void {
+    this.productService.list().subscribe({
+      next: () => this.finishPublish(withImage, imageFailed),
+      error: () => this.finishPublish(withImage, imageFailed)
+    });
+  }
+
+  private finishPublish(withImage: boolean, imageFailed: boolean): void {
+    this.isPublishing = false;
+    if (imageFailed) {
+      this.toastService.error(
+        'Imagen no subida',
+        'La imagen supera el tamaño máximo permitido (15 MB). La publicación se creó sin imagen.'
+      );
+    } else {
+      this.toastService.success(
+        'Publicación creada',
+        withImage ? 'Tu producto se publicó con su imagen.' : 'Tu producto ya aparece en el muro.'
+      );
+    }
+    this.resetForm();
+    this.published.emit();
+  }
+
+  private resetForm(): void {
+    this.publicationType = 'normal';
+    this.title = '';
+    this.description = '';
+    this.price = null;
+    this.campus = '';
+    this.generatedCopies = [];
+    this.copyError = '';
+    this.clearImage();
+    this.clearPoster();
   }
 
   private applyAfiche(respuesta: AficheAnalysisResponse): void {
@@ -248,6 +322,13 @@ export class CreatePost implements OnDestroy {
     if (this.posterPreviewUrl) {
       URL.revokeObjectURL(this.posterPreviewUrl);
       this.posterPreviewUrl = null;
+    }
+  }
+
+  private revokeImagePreview(): void {
+    if (this.imagePreviewUrl) {
+      URL.revokeObjectURL(this.imagePreviewUrl);
+      this.imagePreviewUrl = null;
     }
   }
 

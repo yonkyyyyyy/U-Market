@@ -7,6 +7,7 @@ export interface DemandDetails {
   category: string;
   campus: string;
   validForDays: number;
+  imageFile: File | null;
 }
 
 @Component({
@@ -59,6 +60,36 @@ export class DemandRequestForm {
   campus = '';
   tags = '';
   vigencia = 7;
+  selectedImage: File | null = null;
+  imagePreviewUrl: string | null = null;
+  imageError = '';
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.imageError = 'Usa una imagen JPG, PNG o WebP.';
+      input.value = '';
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      this.imageError = 'La imagen no debe superar los 8 MB.';
+      input.value = '';
+      return;
+    }
+    this.imageError = '';
+    if (this.imagePreviewUrl) URL.revokeObjectURL(this.imagePreviewUrl);
+    this.selectedImage = file;
+    this.imagePreviewUrl = URL.createObjectURL(file);
+  }
+
+  clearImage(): void {
+    if (this.imagePreviewUrl) URL.revokeObjectURL(this.imagePreviewUrl);
+    this.imagePreviewUrl = null;
+    this.selectedImage = null;
+    this.imageError = '';
+  }
 
   submit(): void {
     if (!this.titulo.trim() || !this.categoria || !this.campus) {
@@ -83,7 +114,8 @@ export class DemandRequestForm {
       },
       category: this.categoria,
       campus: this.campus,
-      validForDays: this.vigencia
+      validForDays: this.vigencia,
+      imageFile: this.selectedImage
     });
   }
 

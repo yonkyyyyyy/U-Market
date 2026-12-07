@@ -6,21 +6,36 @@
 
         <div class="max-w-5xl mx-auto px-4">
 
+            <app-flash-sale class="mb-8 block"></app-flash-sale>
+
             <section id="publicaciones" class="scroll-mt-24">
+                <div class="mb-6">
+                    <p class="text-xs font-semibold tracking-[0.2em] text-gray-500">COMUNIDAD U-MARKET</p>
+                    <h1 class="mt-1 text-2xl font-bold text-gray-900">Publicaciones</h1>
+                </div>
                 <app-smart-search class="mb-6 block"></app-smart-search>
                 <app-product-carousel></app-product-carousel>
             </section>
-
-            <app-flash-sale></app-flash-sale>
-
-            <div id="crear-publicacion" class="mt-8 scroll-mt-24">
-                <app-create-post></app-create-post>
-            </div>
 
             <app-demand-wall></app-demand-wall>
 
         </div>
 
     </main>
+
+    @if (showPublishModal) {
+        <div class="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-slate-900/60 p-4 sm:p-8" (click)="closePublish()">
+            <div class="relative my-4 w-full max-w-3xl" (click)="$event.stopPropagation()">
+                <button
+                    type="button"
+                    aria-label="Cerrar"
+                    (click)="closePublish()"
+                    class="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-gray-200 bg-white text-lg text-gray-600 shadow-sm hover:bg-gray-100">
+                    ×
+                </button>
+                <app-create-post (published)="closePublish()"></app-create-post>
+            </div>
+        </div>
+    }
 
 </div>

@@ -38,6 +38,10 @@ public class Demanda {
 	@Column(length = 80)
 	private String campus;
 
+	/** URL de imagen de referencia cargada por el usuario. */
+	@Column(name = "imagen_url", length = 500)
+	private String imagenUrl;
+
 	/** Etiquetas normalizadas para el matching de demanda inversa. */
 	@ElementCollection(fetch = FetchType.LAZY)
 	@BatchSize(size = 32)

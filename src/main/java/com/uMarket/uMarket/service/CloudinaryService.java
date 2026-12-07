@@ -2,6 +2,7 @@ package com.uMarket.uMarket.service;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -15,9 +16,33 @@ import java.util.Objects;
 public class CloudinaryService {
 
     private final Cloudinary cloudinary;
+    private final String cloudName;
+    private final String apiKey;
+    private final String apiSecret;
 
-    public CloudinaryService(Cloudinary cloudinary) {
+    public CloudinaryService(Cloudinary cloudinary,
+                             @Value("${cloudinary.cloud-name:}") String cloudName,
+                             @Value("${cloudinary.api-key:}") String apiKey,
+                             @Value("${cloudinary.api-secret:}") String apiSecret) {
         this.cloudinary = cloudinary;
+        this.cloudName = cloudName;
+        this.apiKey = apiKey;
+        this.apiSecret = apiSecret;
+    }
+
+    /**
+     * Indica si hay credenciales reales de Cloudinary. Con los valores por
+     * defecto (placeholders) se considera deshabilitado y se usa almacenamiento
+     * local en su lugar.
+     */
+    public boolean habilitado() {
+        return esReal(cloudName) && esReal(apiKey) && esReal(apiSecret);
+    }
+
+    private boolean esReal(String valor) {
+        return valor != null && !valor.isBlank()
+                && !valor.equals("test")
+                && !valor.startsWith("your_");
     }
 
     public Map<?, ?> uploadImage(MultipartFile multipartFile) throws IOException {

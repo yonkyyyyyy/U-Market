@@ -32,6 +32,7 @@ export interface Product {
   createdAt: string | null;
   usuarioId: number;
   vendedorNombre: string;
+  imagenes?: string[];
   ofertaFlash?: FlashSaleOffer;
 }
 
@@ -80,6 +81,22 @@ export class ProductService {
         product,
         ...products.filter(existing => existing.id !== product.id)
       ]))
+    );
+  }
+
+  uploadImage(productId: number, file: File): Observable<{ imagenId: number; estado: string; mensaje: string }> {
+    const formData = new FormData();
+    formData.append('archivo', file);
+    return this.http.post<{ imagenId: number; estado: string; mensaje: string }>(
+      `${this.productsUrl}/${productId}/imagen`,
+      formData
+    );
+  }
+
+  publish(productId: number): Observable<{ estado: string; mensaje: string }> {
+    return this.http.post<{ estado: string; mensaje: string }>(
+      `${this.productsUrl}/${productId}/publicar`,
+      {}
     );
   }
 }

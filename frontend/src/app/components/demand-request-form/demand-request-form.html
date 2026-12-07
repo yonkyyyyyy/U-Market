@@ -111,6 +111,22 @@
         </div>
       </div>
 
+      <div class="form-field">
+        <label for="request-image">Imagen de referencia <span class="label-note">OPCIONAL</span></label>
+        <div class="budget-input" style="gap:8px; align-items:center;">
+          <input id="request-image" name="imagen" type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)">
+          @if (selectedImage) {
+            <button class="button button--quiet" type="button" (click)="clearImage()">Quitar</button>
+          }
+        </div>
+        @if (imagePreviewUrl) {
+          <img [src]="imagePreviewUrl" alt="Vista previa" style="margin-top:8px;max-height:180px;border-radius:8px;object-fit:contain;" />
+        }
+        @if (imageError) {
+          <p class="field-hint" style="color:#b91c1c;">{{ imageError }}</p>
+        }
+      </div>
+
       <p class="form-note">
         Categoría, campus y etiquetas se guardan en el servidor. La vigencia se muestra solo durante esta sesión.
       </p>

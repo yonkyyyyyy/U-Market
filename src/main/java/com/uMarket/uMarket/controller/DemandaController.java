@@ -4,14 +4,21 @@ import com.uMarket.uMarket.dto.DemandaRequestDTO;
 import com.uMarket.uMarket.dto.DemandaResponseDTO;
 import com.uMarket.uMarket.dto.ProductoDto;
 import com.uMarket.uMarket.security.UsuarioPrincipal;
+import com.uMarket.uMarket.service.CloudinaryService;
 import com.uMarket.uMarket.service.DemandaService;
 import com.uMarket.uMarket.service.EmparejamientoService;
+import com.uMarket.uMarket.service.ImageProcessingService;
+import com.uMarket.uMarket.service.LocalImageStorageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.io.File;
+import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -28,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/demandas")
@@ -36,10 +44,18 @@ public class DemandaController {
 
 	private final DemandaService demandaService;
 	private final EmparejamientoService emparejamientoService;
+	private final ImageProcessingService imageProcessingService;
+	private final CloudinaryService cloudinaryService;
+	private final LocalImageStorageService localImageStorageService;
 
-	public DemandaController(DemandaService demandaService, EmparejamientoService emparejamientoService) {
+	public DemandaController(DemandaService demandaService, EmparejamientoService emparejamientoService,
+							 ImageProcessingService imageProcessingService, CloudinaryService cloudinaryService,
+							 LocalImageStorageService localImageStorageService) {
 		this.demandaService = demandaService;
 		this.emparejamientoService = emparejamientoService;
+		this.imageProcessingService = imageProcessingService;
+		this.cloudinaryService = cloudinaryService;
+		this.localImageStorageService = localImageStorageService;
 	}
 
 	// POST /api/demandas -> 201 Created (usuario tomado del JWT/SecurityContext en el servicio)
@@ -101,5 +117,30 @@ public class DemandaController {
 			@AuthenticationPrincipal UsuarioPrincipal principal) {
 		demandaService.eliminar(id, principal.getUsuario());
 		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/{id}/imagen")
+	public ResponseEntity<Map<String, Object>> subirImagen(@PathVariable Long id,
+														   @RequestParam("archivo") MultipartFile archivo,
+														   @AuthenticationPrincipal UsuarioPrincipal principal) {
+		demandaService.obtener(id);
+		try {
+			File comprimida = imageProcessingService.compressAndResizeImage(archivo);
+			String url;
+			if (cloudinaryService.habilitado()) {
+				Map<?, ?> uploadResult = cloudinaryService.uploadFile(comprimida);
+				url = String.valueOf(uploadResult.get("secure_url"));
+			} else {
+				url = localImageStorageService.guardar(comprimida);
+				comprimida.delete();
+			}
+			DemandaResponseDTO actualizada = demandaService.actualizarImagen(id, principal.getUsuario(), url);
+			Map<String, Object> response = new HashMap<>();
+			response.put("imagenUrl", actualizada.imagenUrl());
+			response.put("demanda", actualizada);
+			return ResponseEntity.status(HttpStatus.CREATED).body(response);
+		} catch (IOException e) {
+			throw new RuntimeException("Error al procesar la imagen de la demanda", e);
+		}
 	}
 }

@@ -34,4 +34,6 @@ public interface DemandaService {
 	DemandaResponseDTO actualizar(Long id, Usuario usuario, DemandaRequest request);
 
 	void eliminar(Long id, Usuario usuario);
+
+	DemandaResponseDTO actualizarImagen(Long id, Usuario usuario, String imagenUrl);
 }

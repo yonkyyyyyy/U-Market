@@ -126,25 +126,18 @@ export class DemandWall implements OnInit {
   }
 
   createDemand(details: DemandDetails): void {
-    if (this.isSubmitting()) {
-      return;
-    }
-
+    if (this.isSubmitting()) { return; }
     this.isSubmitting.set(true);
     this.demandService.create(details.request).subscribe({
       next: demand => {
-        this.detailsById.set(demand.id, details);
-        this.demands.update(current => [demand, ...current]);
-        this.totalElements.update(total => total + 1);
-        this.selectedCategory = '';
-        this.selectedCampus = '';
-        this.searchTerm = '';
-        this.isSubmitting.set(false);
-        this.isFormOpen.set(false);
-        this.toastService.success(
-          'Solicitud publicada',
-          'La categoría, el campus y las etiquetas quedaron guardados. La vigencia se conserva mientras esta vista esté abierta.'
-        );
+        if (details.imageFile) {
+          this.demandService.uploadImage(demand.id, details.imageFile).subscribe({
+            next: res => this.finishDemandCreate(res.demanda, details, true),
+            error: () => this.finishDemandCreate(demand, details, false, true)
+          });
+          return;
+        }
+        this.finishDemandCreate(demand, details, false);
       },
       error: (error: unknown) => {
         this.isSubmitting.set(false);
@@ -153,6 +146,18 @@ export class DemandWall implements OnInit {
     });
   }
 
+  private finishDemandCreate(demand: Demand, details: DemandDetails, withImage: boolean, imageFailed = false): void {
+    this.detailsById.set(demand.id, details);
+    this.demands.update(current => [demand, ...current.filter(d => d.id !== demand.id)]);
+    this.totalElements.update(total => total + 1);
+    this.selectedCategory = '';
+    this.selectedCampus = '';
+    this.searchTerm = '';
+    this.isSubmitting.set(false);
+    this.isFormOpen.set(false);
+    if (imageFailed) { this.toastService.success('Solicitud publicada', 'Se publicó, pero la imagen no se pudo subir.'); return; }
+    this.toastService.success('Solicitud publicada', withImage ? 'Solicitud publicada con imagen.' : 'La categoría, el campus y las etiquetas quedaron guardados.');
+  }
   categoryFor(demand: Demand): string {
     const category = demand.categoria ?? this.detailsById.get(demand.id)?.category;
     if (!category) {

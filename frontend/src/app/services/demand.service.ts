@@ -9,6 +9,7 @@ export interface DemandRequest {
   categoria: string;
   campus?: string;
   tags?: string[];
+  imagenUrl?: string | null;
 }
 
 export interface Demand {
@@ -23,6 +24,7 @@ export interface Demand {
   fechaCreacion: string | null;
   usuarioId: number;
   usuarioNombre: string;
+  imagenUrl?: string | null;
 }
 
 export interface DemandPage {
@@ -48,5 +50,11 @@ export class DemandService {
 
   create(request: DemandRequest): Observable<Demand> {
     return this.http.post<Demand>(this.demandsUrl, request);
+  }
+
+  uploadImage(demandId: number, file: File): Observable<{ imagenUrl: string; demanda: Demand }> {
+    const formData = new FormData();
+    formData.append('archivo', file);
+    return this.http.post<{ imagenUrl: string; demanda: Demand }>(`${this.demandsUrl}/${demandId}/imagen`, formData);
   }
 }
