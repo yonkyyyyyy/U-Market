@@ -1,3 +1,344 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  --market-ink: #1f2937;
+  --market-muted: #5f6b7a;
+  --market-line: #e2e8f0;
+  --market-ground: #f5f7fb;
+  --market-surface: #ffffff;
+  --market-blue: #2563eb;
+  --market-blue-hover: #1d4ed8;
+  --market-blue-soft: #eff6ff;
+  --market-radius: 0.875rem;
+  --market-shadow: 0 1px 2px rgb(15 23 42 / 5%), 0 8px 24px rgb(15 23 42 / 5%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: auto;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--market-ground);
+  color: var(--market-ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--market-blue);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #dbeafe;
+  color: #172554;
+}
+
+.market-page {
+  min-height: 100vh;
+  background: var(--market-ground);
+  color: var(--market-ink);
+}
+
+.market-page > main {
+  padding-top: 5.75rem;
+}
+
+.market-page .market-container {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
+}
+
+.market-page .bg-white {
+  background-color: var(--market-surface);
+}
+
+.market-page :is(.bg-gray-50, .bg-slate-50, .bg-slate-100) {
+  background-color: var(--market-ground);
+}
+
+.market-page :is(.text-gray-900, .text-slate-900, .text-slate-800) {
+  color: var(--market-ink);
+}
+
+.market-page :is(.text-gray-600, .text-gray-500, .text-slate-600, .text-slate-500) {
+  color: var(--market-muted);
+}
+
+.market-page .text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.market-page :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100, .border-slate-200, .border-slate-300) {
+  border-color: var(--market-line);
+}
+
+.market-page :is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+  border-radius: var(--market-radius);
+}
+
+.market-page :is(.shadow-sm, .shadow-md) {
+  box-shadow: var(--market-shadow);
+}
+
+.market-page button,
+.auth-page button {
+  min-height: 2.75rem;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    box-shadow 140ms ease-out,
+    transform 140ms ease-out;
+}
+
+.market-page button:active:not(:disabled),
+.auth-page button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.market-page input,
+.market-page select,
+.market-page textarea,
+.auth-page input {
+  color: var(--market-ink);
+}
+
+.market-page :is(input, select, textarea):focus,
+.auth-page input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 13%);
+  outline: 0;
+}
+
+.market-page :is(input, textarea)::placeholder,
+.auth-page input::placeholder {
+  color: #667085;
+  opacity: 1;
+}
+
+.publish-form {
+  border-color: var(--market-line);
+  border-radius: 0.9rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  box-shadow: var(--market-shadow);
+}
+
+.publish-form > div > h2 {
+  padding-right: 2.5rem;
+  color: var(--market-ink);
+  font-size: 1.35rem;
+  letter-spacing: -0.035em;
+}
+
+.publish-form fieldset {
+  min-width: 0;
+  border-color: var(--market-line);
+}
+
+.publish-form .publish-form__ai {
+  border-color: #bfdbfe;
+  border-radius: 0.75rem;
+  background: #eff6ff;
+}
+
+.publish-form :is(input:not([type="radio"]), select, textarea) {
+  min-height: 3rem;
+  border-color: #cbd5e1;
+  border-radius: 0.65rem;
+  background-color: #fff;
+  font-size: 1rem;
+}
+
+.publish-form textarea {
+  min-height: 6rem;
+}
+
+.publish-form button,
+.publish-form label[for="poster-file"],
+.publish-form label[for="product-image"] {
+  min-height: 2.75rem;
+  border-radius: 0.65rem;
+}
+
+.publish-form .text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.publish-form :is(.bg-blue-600, .bg-blue-700):hover:not(:disabled) {
+  background-color: var(--market-blue-hover);
+}
+
+.market-page__heading {
+  margin: 0 0 1.5rem;
+}
+
+.market-page__heading h1 {
+  margin: 0;
+  color: var(--market-ink);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.market-page__heading p {
+  max-width: 46rem;
+  margin: 0.6rem 0 0;
+  color: var(--market-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.market-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 2rem 0 1rem;
+}
+
+.market-section-heading h2 {
+  margin: 0;
+  color: var(--market-ink);
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.market-info-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.auth-page {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background: var(--market-ground);
+}
+
+.auth-page .auth-card {
+  width: min(100%, 64rem);
+  overflow: hidden;
+  border: 1px solid var(--market-line);
+  border-radius: 1.25rem;
+  background: var(--market-surface);
+  box-shadow: 0 18px 48px rgb(15 23 42 / 9%);
+}
+
+.auth-page .auth-brand-panel {
+  background-color: #1e3a8a;
+}
+
+.auth-page .auth-form {
+  color: var(--market-ink);
+}
+
+.auth-page h2 {
+  letter-spacing: -0.035em;
+}
+
+.auth-page button.bg-green-800 {
+  background-color: var(--market-blue);
+}
+
+.auth-page button.bg-green-800:hover {
+  background-color: var(--market-blue-hover);
+}
+
+.auth-page :is(.text-green-700, .text-green-800) {
+  color: var(--market-blue);
+}
+
+.auth-page .border-green-800 {
+  border-color: #bfdbfe;
+}
+
+.auth-page .hover\:bg-green-50:hover {
+  background-color: var(--market-blue-soft);
+}
+
+.auth-page .focus\:border-green-700:focus {
+  border-color: #60a5fa;
+}
+
+.auth-page .focus\:ring-green-100:focus {
+  --tw-ring-color: rgb(37 99 235 / 13%);
+}
+
+@media (max-width: 640px) {
+  .market-page > main {
+    padding-top: 5rem;
+  }
+
+  .market-page .market-container {
+    width: min(100% - 1.5rem, 76rem);
+  }
+
+  .market-page__heading {
+    margin-bottom: 1.25rem;
+  }
+
+  .market-page__heading p {
+    font-size: 0.94rem;
+  }
+
+  .market-section-heading {
+    margin-top: 1.5rem;
+  }
+
+  .auth-page {
+    padding: 0.75rem;
+  }
+
+  .auth-page .auth-card {
+    border-radius: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .market-page button:active:not(:disabled),
+  .auth-page button:active:not(:disabled) {
+    transform: none;
+  }
+}

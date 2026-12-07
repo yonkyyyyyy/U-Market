@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProductRequest, ProductService } from '../../services/product.service';
 import { ToastService } from '../../services/toast.service';
@@ -13,6 +13,7 @@ import { ToastService } from '../../services/toast.service';
 export class CreatePost {
   private readonly productService = inject(ProductService);
   private readonly toastService = inject(ToastService);
+  readonly published = output<void>();
 
   readonly campuses = [
     'Lima Centro',
@@ -77,6 +78,7 @@ export class CreatePost {
         this.price = null;
         this.campus = '';
         this.isPublishing = false;
+        this.published.emit();
         this.toastService.success('Publicación creada', 'Tu producto ya aparece en el muro.');
       },
       error: (error: unknown) => {

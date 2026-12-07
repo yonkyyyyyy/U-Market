@@ -1,0 +1,244 @@
+.market-nav {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+  color: #1f2937;
+}
+
+.market-nav__inner {
+  display: flex;
+  width: min(100% - 2rem, 76rem);
+  min-height: 4.25rem;
+  align-items: center;
+  margin-inline: auto;
+  gap: 1.75rem;
+}
+
+.market-nav__brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.65rem;
+  color: #1f2937;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+}
+
+.market-nav__mark {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.7rem;
+  background: #2563eb;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.market-nav__links {
+  display: flex;
+  flex: 1;
+}
+
+.market-nav__links ul {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.market-nav__links a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 0.8rem;
+  border-radius: 0.625rem;
+  color: #526071;
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-decoration: none;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.market-nav__links a:hover,
+.market-nav__links a.is-active {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.market-nav__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.55rem;
+  margin-left: auto;
+}
+
+.market-nav__action {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0.85rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: #1d4ed8;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.market-nav__action:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.market-nav__action svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.market-nav__action--publish {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.market-nav__action--publish:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+}
+
+.market-nav__toggle,
+.market-nav__mobile-actions {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .market-nav__inner {
+    gap: 0.75rem;
+  }
+
+  .market-nav__toggle {
+    display: grid;
+    width: 2.65rem;
+    height: 2.65rem;
+    place-items: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.7rem;
+    background: #fff;
+    color: #334155;
+    cursor: pointer;
+  }
+
+  .market-nav__toggle:hover {
+    background: #f5f7fb;
+  }
+
+  .market-nav__toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+  }
+
+  .market-nav__links {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 0;
+    left: 0;
+    display: none;
+    padding: 0.5rem 1rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+  }
+
+  .market-nav__links.is-open {
+    display: block;
+  }
+
+  .market-nav__links ul {
+    width: min(100%, 76rem);
+    flex-direction: column;
+    align-items: stretch;
+    margin-inline: auto;
+  }
+
+  .market-nav__links a {
+    min-height: 2.85rem;
+    padding-inline: 0.75rem;
+  }
+
+}
+
+@media (max-width: 640px) {
+  .market-nav__inner {
+    width: calc(100% - 1.5rem);
+    min-height: 3.75rem;
+  }
+
+  .market-nav__mark {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+  }
+
+  .market-nav__brand {
+    font-size: 1.05rem;
+  }
+
+  .market-nav__actions {
+    gap: 0.4rem;
+  }
+
+  .market-nav__mobile-actions {
+    display: flex;
+    gap: 0.55rem;
+    padding-top: 0.5rem;
+  }
+
+  .market-nav__mobile-actions .market-nav__action {
+    flex: 1;
+  }
+
+  .market-nav__actions .market-nav__action--request {
+    display: none;
+  }
+
+  .market-nav__actions .market-nav__action--publish {
+    min-height: 2.45rem;
+    padding-inline: 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  .market-nav__toggle {
+    width: 2.45rem;
+    height: 2.45rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .market-nav__inner {
+    width: calc(100% - 1.25rem);
+  }
+
+  .market-nav__action svg {
+    display: none;
+  }
+}

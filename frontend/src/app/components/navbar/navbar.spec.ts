@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { routes } from '../../app.routes';
 import { Navbar } from './navbar';
 
 describe('Navbar', () => {
@@ -9,7 +10,7 @@ describe('Navbar', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Navbar],
-      providers: [provideRouter([])],
+      providers: [provideRouter(routes)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Navbar);
@@ -44,12 +45,30 @@ describe('Navbar', () => {
     const menu = fixture.nativeElement.querySelector('#primary-navigation') as HTMLElement;
 
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(menu.classList.contains('hidden')).toBe(true);
+    expect(menu.classList.contains('is-open')).toBe(false);
 
     toggle.click();
     fixture.detectChanges();
 
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(menu.classList.contains('hidden')).toBe(false);
+    expect(menu.classList.contains('is-open')).toBe(true);
+  });
+
+  it('navigates to analytics and assistant from the menu links', async () => {
+    const router = TestBed.inject(Router);
+    const links = Array.from(
+      fixture.nativeElement.querySelectorAll('a')
+    ) as HTMLAnchorElement[];
+
+    for (const [label, destination] of [
+      ['Analíticas', '/emprendedor/analiticas'],
+      ['Asistente IA', '/asistente']
+    ]) {
+      const link = links.find(item => item.textContent?.trim() === label);
+      expect(link).toBeDefined();
+      link?.click();
+      await fixture.whenStable();
+      expect(router.url).toBe(destination);
+    }
   });
 });

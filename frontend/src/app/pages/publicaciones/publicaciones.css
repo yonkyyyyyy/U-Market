@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+.market-block {
+  display: block;
+}
+
+.market-main {
+  padding-bottom: 3.5rem;
+}
+
+.market-catalog {
+  scroll-margin-top: 5.5rem;
+}
+
+.publish-modal-backdrop {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: flex;
+  overflow-y: auto;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  background: rgb(15 23 42 / 58%);
+}
+
+.publish-modal {
+  position: relative;
+  width: min(100%, 48rem);
+  margin: auto;
+}
+
+.publish-modal__close {
+  position: absolute;
+  z-index: 2;
+  top: 0.8rem;
+  right: 0.8rem;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 9%);
+}
+
+.publish-modal__close:hover {
+  background: #f5f7fb;
+  color: #1f2937;
+}
+
+.publish-modal__close svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+@media (max-width: 640px) {
+  .market-main {
+    padding-bottom: 2.5rem;
+  }
+}

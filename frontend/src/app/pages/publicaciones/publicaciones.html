@@ -1,26 +1,45 @@
-<div class="min-h-screen bg-gray-50">
+<div class="market-page market-page--catalog">
+  <app-navbar></app-navbar>
 
-    <app-navbar></app-navbar>
+  <main id="inicio" class="market-main">
+    <div class="market-container">
+      <header class="market-page__heading">
+        <h1>Publicaciones</h1>
+        <p>Busca productos de tu comunidad universitaria o publica lo que necesitas.</p>
+      </header>
 
-    <main id="inicio" class="pt-24 pb-10">
-
-        <div class="max-w-5xl mx-auto px-4">
-
-            <section id="publicaciones" class="scroll-mt-24">
-                <app-smart-search class="mb-6 block"></app-smart-search>
-                <app-product-carousel></app-product-carousel>
-            </section>
-
-            <app-flash-sale></app-flash-sale>
-
-            <div id="crear-publicacion" class="mt-8 scroll-mt-24">
-                <app-create-post></app-create-post>
-            </div>
-
-            <app-demand-wall></app-demand-wall>
-
+      <section id="publicaciones" aria-labelledby="products-heading" class="market-catalog">
+        <app-smart-search class="market-block"></app-smart-search>
+        <div class="market-section-heading">
+          <h2 id="products-heading">Productos recientes</h2>
         </div>
+        <app-product-carousel></app-product-carousel>
+      </section>
 
-    </main>
+      <app-flash-sale class="market-block"></app-flash-sale>
+      <app-demand-wall></app-demand-wall>
+    </div>
+  </main>
 
+  @if (showPublishModal) {
+    <div class="publish-modal-backdrop" (click)="closePublish()">
+      <div
+        class="publish-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-post-title"
+        (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          aria-label="Cerrar"
+          (click)="closePublish()"
+          class="publish-modal__close">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m5 5 10 10M15 5 5 15"></path>
+          </svg>
+        </button>
+        <app-create-post (published)="closePublish()"></app-create-post>
+      </div>
+    </div>
+  }
 </div>
