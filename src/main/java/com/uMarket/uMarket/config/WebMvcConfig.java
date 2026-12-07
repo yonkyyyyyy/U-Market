@@ -1,6 +1,7 @@
 package com.uMarket.uMarket.config;
 
 import com.uMarket.uMarket.service.LocalImageStorageService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -12,16 +13,18 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 
-	private final LocalImageStorageService localImageStorageService;
+	private final ObjectProvider<LocalImageStorageService> localImageStorageServiceProvider;
 
-	public WebMvcConfig(LocalImageStorageService localImageStorageService) {
-		this.localImageStorageService = localImageStorageService;
+	public WebMvcConfig(ObjectProvider<LocalImageStorageService> localImageStorageServiceProvider) {
+		this.localImageStorageServiceProvider = localImageStorageServiceProvider;
 	}
 
 	@Override
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
-		String url = localImageStorageService.getPublicUrl() + "/**";
-		String location = localImageStorageService.getPublicDir().toUri().toString();
-		registry.addResourceHandler(url).addResourceLocations(location);
+		localImageStorageServiceProvider.ifAvailable(storageService -> {
+			String url = storageService.getPublicUrl() + "/**";
+			String location = storageService.getPublicDir().toUri().toString();
+			registry.addResourceHandler(url).addResourceLocations(location);
+		});
 	}
 }
